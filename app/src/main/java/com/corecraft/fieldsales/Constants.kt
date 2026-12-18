@@ -8,7 +8,10 @@ object Rules {
     /** A check-in farther than this from the shop (and beyond GPS accuracy) is flagged "outside range". */
     const val CHECKIN_RADIUS_M = 100f
 
-    /** If device clock and server clock differ by more than this at sync time, the visit is flagged. */
+    /**
+     * If the phone's clock and the server's clock differ by more than this at upload time, the
+     * manager page flags the visit's timestamp as unreliable. (The web page repeats this number.)
+     */
     const val MAX_CLOCK_SKEW_MS = 5 * 60 * 1000L
 
     /**
@@ -17,12 +20,22 @@ object Rules {
      */
     const val PHOTO_MAX_EDGE_PX = 1024
     const val PHOTO_JPEG_QUALITY = 70
+    const val MAX_PHOTO_BYTES = 900_000
 
     /** How long a catalog download may take before we assume there is no usable connection. */
     const val CATALOG_TIMEOUT_MS = 10_000L
 
     /** How long we wait for a GPS fix before telling the rep to try again. */
     const val GPS_TIMEOUT_MS = 20_000L
+
+    /** Upper limit for one upload to Firestore before the attempt counts as "no connection". */
+    const val FIREBASE_TIMEOUT_MS = 15_000L
+
+    /**
+     * After this many real (non-network) failures an upload is parked and marked "Upload failed",
+     * so it stops blocking the uploads behind it. "Upload now" on the home screen retries it.
+     */
+    const val MAX_SYNC_ATTEMPTS = 8
 }
 
 /**
@@ -37,7 +50,7 @@ object Territory {
 object SyncStatus {
     const val PENDING = "PENDING"   // only on this device
     const val SYNCED = "SYNCED"     // confirmed by the server
-    const val FAILED = "FAILED"     // gave up after repeated errors; needs attention
+    const val FAILED = "FAILED"     // parked after repeated errors; needs attention
 }
 
 object OrderStatus {

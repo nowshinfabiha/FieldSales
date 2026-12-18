@@ -32,6 +32,7 @@ import com.corecraft.fieldsales.data.CatalogRepository
 import com.corecraft.fieldsales.data.CatalogResult
 import com.corecraft.fieldsales.data.local.AppDatabase
 import com.corecraft.fieldsales.data.remote.CatalogRemote
+import com.corecraft.fieldsales.data.sync.SyncScheduler
 import com.corecraft.fieldsales.startOfTodayMillis
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
@@ -69,6 +70,14 @@ fun HomeScreen(db: AppDatabase, repId: String, onOpenShop: (String) -> Unit) {
         }
     }
 
+    fun uploadNow() {
+        scope.launch {
+            db.outboxDao().resetAttempts() // give parked (failed) uploads a fresh start
+            SyncScheduler.request(context)
+            status = "Upload requested. It runs as soon as there is a connection."
+        }
+    }
+
     fun uploadSample() {
         if (busy) return
         busy = true
@@ -84,7 +93,12 @@ fun HomeScreen(db: AppDatabase, repId: String, onOpenShop: (String) -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) { syncCatalog() }
+    // On opening the app: refresh the catalog, and flush anything left in the outbox
+    // (e.g. after signing in again, or if the phone was off when signal returned).
+    LaunchedEffect(Unit) {
+        SyncScheduler.request(context)
+        syncCatalog()
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -94,13 +108,21 @@ fun HomeScreen(db: AppDatabase, repId: String, onOpenShop: (String) -> Unit) {
             Text("Signed in as $email", style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Today: ${visits.size} visits, ${orders.size} orders, $waiting waiting to upload",
+                "Today: ${visits.size} visits, ${orders.size} orders",
                 style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                if (waiting == 0) "Everything is uploaded" else "$waiting items waiting to upload",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (waiting == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             )
             Text(status, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = ::syncCatalog, enabled = !busy) { Text("Refresh catalog") }
+                Button(onClick = ::uploadNow) { Text("Upload now") }
+                OutlinedButton(onClick = ::syncCatalog, enabled = !busy) { Text("Refresh catalog") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { FirebaseAuth.getInstance().signOut() }) { Text("Sign out") }
             }
             if (isDebugBuild) {

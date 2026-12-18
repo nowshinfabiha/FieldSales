@@ -3,6 +3,7 @@ package com.corecraft.fieldsales
 import android.app.Application
 import com.corecraft.fieldsales.data.local.AppDatabase
 import com.corecraft.fieldsales.data.seed.SeedData
+import com.corecraft.fieldsales.data.sync.SyncScheduler
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.MemoryCacheSettings
@@ -34,5 +35,16 @@ class FieldSalesApp : Application() {
 
         // First launch with no catalog yet: fall back to the built-in sample data.
         appScope.launch { SeedData.seedIfEmpty(db) }
+
+        // The ONE place that starts uploads: whenever the outbox GROWS (a check-in or order was
+        // just saved), ask for a sync run. On app start the first value counts as growth, so
+        // anything left over from an earlier session is picked up too.
+        appScope.launch {
+            var last = 0
+            db.outboxDao().observeCount().collect { count ->
+                if (count > last) SyncScheduler.request(this@FieldSalesApp)
+                last = count
+            }
+        }
     }
 }

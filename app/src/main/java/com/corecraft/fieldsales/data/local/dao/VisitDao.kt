@@ -17,4 +17,10 @@ interface VisitDao {
 
     @Query("SELECT * FROM visits WHERE id = :id")
     suspend fun getById(id: String): Visit?
+
+    @Query("UPDATE visits SET syncStatus = :status WHERE id = :id")
+    suspend fun setSyncStatus(id: String, status: String)
+
+    @Query("UPDATE visits SET photoSyncStatus = :status, photoUrl = :photoUrl WHERE id = :id")
+    suspend fun setPhotoResult(id: String, status: String, photoUrl: String?)
 }

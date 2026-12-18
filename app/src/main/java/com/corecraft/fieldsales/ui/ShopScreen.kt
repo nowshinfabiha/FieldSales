@@ -91,7 +91,8 @@ fun ShopScreen(
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }
-                        Text(syncLabel(v.syncStatus), style = MaterialTheme.typography.labelMedium)
+                        Text("Visit: ${syncLabel(v.syncStatus)}", style = MaterialTheme.typography.labelMedium)
+                        Text("Photo: ${syncLabel(v.photoSyncStatus)}", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -107,6 +108,14 @@ fun ShopScreen(
                             "${o.order.createdAt.formatTime()}, ${o.lines.size} items, ${o.order.totalPaisa.formatBdt()}",
                             style = MaterialTheme.typography.titleSmall,
                         )
+                        if (o.order.hasPriceChange) {
+                            // Set by the sync check: the server's catalog no longer matches what was quoted.
+                            Text(
+                                "Some prices or products changed while you were offline. Your quoted prices are kept; your manager will review.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         Text(syncLabel(o.order.syncStatus), style = MaterialTheme.typography.labelMedium)
                     }
                 }

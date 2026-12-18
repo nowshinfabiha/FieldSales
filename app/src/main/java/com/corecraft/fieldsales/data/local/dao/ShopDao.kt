@@ -4,13 +4,14 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import com.corecraft.fieldsales.data.local.entity.Shop
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ShopDao {
     /** REPLACE = a re-downloaded shop simply overwrites the local copy. */
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertAll(shops: List<Shop>)
 
     /** A rep sees shops assigned to them plus shared-territory shops (repId = 'ALL'). */
