@@ -13,10 +13,9 @@ A native Android app (Kotlin, Jetpack Compose) for FMCG sales reps, with a Fireb
 
 ## Links
 
-- **APK:** _paste link here_
-- **Demo video:** _paste link here_
-- **Manager page (hosted):** _paste link here, or "run locally, see Setup"_
-
+- **APK:** _https://drive.google.com/file/d/1dJDTDwYNyTeZ3U1i4pRX1-U8lUzJdxy7/view?usp=sharing_
+- **Demo video:** _https://drive.google.com/file/d/1FDpGUpci6_V6J3QMqaw8ZKpjH1CAKXyD/view?usp=sharing_
+- **Manager page:** Run locally ([see Setup](#3-manager-web-page))
 ## How it fits together
 
 ```
