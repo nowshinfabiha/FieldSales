@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// Who may do what.
+//   Rep      : read the catalog; create and re-send ONLY their own visits, photos and orders.
+//   Manager  : read everything; manage the catalog. A manager is an account whose
+//              users/{uid} document has role == "manager" (created by hand in the console).
+//   Nobody   : deletes, or writing someone else's data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isManager() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager';
+    }
+
+    // Role records. Read your own (the manager page checks it); nobody can write from a client.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Catalog: every signed-in user reads; only managers change it.
+    match /shops/{id} {
+      allow read: if signedIn();
+      allow write: if isManager();
+    }
+    match /products/{id} {
+      allow read: if signedIn();
+      allow write: if isManager();
+    }
+
+    // Visits, orders and photos carry the owner's uid in repId.
+    // The phone writes with set(), so a first upload is a "create" and a retry is an "update";
+    // both are allowed, but only for documents that belong to the signed-in rep.
+    match /visits/{id} {
+      allow create: if signedIn() && request.resource.data.repId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.repId == request.auth.uid
+        && request.resource.data.repId == request.auth.uid;
+      allow read: if signedIn() && (resource.data.repId == request.auth.uid || isManager());
+      allow delete: if false;
+    }
+
+    match /orders/{id} {
+      allow create: if signedIn() && request.resource.data.repId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.repId == request.auth.uid
+        && request.resource.data.repId == request.auth.uid;
+      allow read: if signedIn() && (resource.data.repId == request.auth.uid || isManager());
+      allow delete: if false;
+    }
+
+    match /visit_photos/{id} {
+      // Photos must stay under the Firestore document limit; the app compresses to ~100-250 KB.
+      allow create: if signedIn()
+        && request.resource.data.repId == request.auth.uid
+        && request.resource.data.sizeBytes <= 900000;
+      allow update: if signedIn()
+        && resource.data.repId == request.auth.uid
+        && request.resource.data.repId == request.auth.uid
+        && request.resource.data.sizeBytes <= 900000;
+      allow read: if signedIn() && (resource.data.repId == request.auth.uid || isManager());
+      allow delete: if false;
+    }
+
+    // Anything not listed above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

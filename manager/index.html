@@ -1,0 +1,619 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Field Sales Manager</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5d6673;
+      --line: #e2e6ea;
+      --accent: #3b5bdb;
+      --warn: #c92a2a;
+      --warn-bg: #fff0f0;
+      --ok: #2b8a3e;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        15px/1.45 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    button,
+    input {
+      font: inherit;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    button.small {
+      padding: 3px 10px;
+      font-size: 13px;
+    }
+    input {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      width: 100%;
+    }
+    input[type="date"] {
+      width: auto;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+    #login {
+      max-width: 380px;
+      margin: 60px auto;
+    }
+    #login h2 {
+      margin-top: 0;
+    }
+    .error {
+      color: var(--warn);
+      margin: 10px 0 0;
+      min-height: 1.4em;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat .n {
+      font-size: 26px;
+      font-weight: 650;
+    }
+    .stat .l {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .stat.flag .n {
+      color: var(--warn);
+    }
+    .rep {
+      margin-bottom: 18px;
+    }
+    .rep h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+    }
+    .rep .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+    .item {
+      border-top: 1px solid var(--line);
+      padding: 9px 0;
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .item:first-of-type {
+      border-top: 0;
+    }
+    .item .main {
+      flex: 1;
+      min-width: 220px;
+    }
+    .time {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-right: 6px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 99px;
+      margin: 3px 4px 0 0;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #f3c2c2;
+    }
+    .badge.ok {
+      background: #eefbf0;
+      color: var(--ok);
+      border-color: #bfe5c6;
+    }
+    .reason {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    details summary {
+      cursor: pointer;
+    }
+    details ul {
+      margin: 6px 0 2px;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+    .empty {
+      color: var(--muted);
+      padding: 30px 0;
+      text-align: center;
+    }
+    dialog {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 92vw;
+    }
+    dialog img {
+      max-width: 100%;
+      max-height: 75vh;
+      display: block;
+      margin-bottom: 10px;
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Field Sales: Manager view</h1>
+  <div id="who"></div>
+</header>
+
+<main>
+  <!-- Sign-in -->
+  <section id="login" class="card">
+    <h2>Manager sign in</h2>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input
+              id="password"
+              type="password"
+              autocomplete="current-password"
+              required
+      />
+      <p id="loginError" class="error" role="alert"></p>
+      <button type="submit" style="width: 100%">Sign in</button>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="app" hidden>
+    <div class="controls">
+      <label for="day" style="margin: 0">Day</label>
+      <input id="day" type="date" />
+      <button id="todayBtn" class="secondary small" type="button">
+        Today
+      </button>
+      <span id="live" style="color: var(--muted); font-size: 13px"
+      >Live: updates as phones sync</span
+      >
+    </div>
+    <div id="summary" class="summary"></div>
+    <div id="reps"></div>
+  </section>
+</main>
+
+<dialog id="photoDlg">
+  <img id="photoImg" alt="Proof-of-visit photo" />
+  <div
+          id="photoMeta"
+          style="font-size: 13px; color: var(--muted); margin-bottom: 8px"
+  ></div>
+  <button id="photoClose" class="secondary small" type="button">
+    Close
+  </button>
+</dialog>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    onSnapshot,
+    doc,
+    getDoc,
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  // ---- 1. PASTE YOUR FIREBASE WEB CONFIG HERE ------------------------------------------------
+  // Firebase console > Project settings > Your apps > Add app (Web) > copy the firebaseConfig.
+  // These values identify the project; they are not secrets. Access is protected by
+  // firestore.rules, not by hiding this config.
+  const firebaseConfig = {
+    apiKey: "AIzaSyAwWAGzHHMUuFP-K6GT19u9qMr2rKsDi8s",
+    authDomain: "fielssales-b62bb.firebaseapp.com",
+    projectId: "fielssales-b62bb",
+    storageBucket: "fielssales-b62bb.firebasestorage.app",
+    messagingSenderId: "791423719123",
+    appId: "1:791423719123:web:93e2c1663e6fc02ba7e626",
+    measurementId: "G-GFPREQ7LQK",
+  };
+  // --------------------------------------------------------------------------------------------
+
+  // Same value as Rules.MAX_CLOCK_SKEW_MS in the Android app.
+  const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const $ = (id) => document.getElementById(id);
+
+  // Everything that comes from a phone (shop names, the rep's free-text reason...) is untrusted:
+  // escape it before putting it into HTML so nobody can inject script into the manager's page.
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+
+  const money = (paisa) =>
+    "৳" +
+    (Number(paisa) / 100).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  const clock = (ms) =>
+    new Date(ms).toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  const todayKey = () => new Date().toLocaleDateString("en-CA"); // yyyy-mm-dd in the manager's time zone
+
+  let visits = [];
+  let orders = [];
+  let unsubscribe = [];
+  let pendingLoginMessage = "";
+
+  // ---- Sign-in -------------------------------------------------------------------------------
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginError").textContent = "";
+    try {
+      await signInWithEmailAndPassword(
+        auth,
+        $("email").value.trim(),
+        $("password").value,
+      );
+    } catch (err) {
+      $("loginError").textContent =
+        "Sign-in failed: " + (err.code || err.message);
+    }
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    stopListening();
+    if (!user) {
+      $("app").hidden = true;
+      $("login").hidden = false;
+      $("who").textContent = "";
+      $("loginError").textContent = pendingLoginMessage;
+      pendingLoginMessage = "";
+      return;
+    }
+    try {
+      // Only accounts with users/{uid}.role == "manager" may use this page.
+      // (firestore.rules enforces the same thing on the server; this check is for a clear message.)
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (!snap.exists() || snap.data().role !== "manager") {
+        pendingLoginMessage = "This account is not a manager account.";
+        await signOut(auth);
+        return;
+      }
+    } catch (err) {
+      pendingLoginMessage =
+        "Could not verify your role: " + (err.code || err.message);
+      await signOut(auth);
+      return;
+    }
+    $("login").hidden = true;
+    $("app").hidden = false;
+    $("who").innerHTML =
+      esc(user.email) +
+      ' <button id="signOutBtn" class="secondary small" type="button">Sign out</button>';
+    $("signOutBtn").addEventListener("click", () => signOut(auth));
+    $("day").value = todayKey();
+    listen($("day").value);
+  });
+
+  // ---- Live data -----------------------------------------------------------------------------
+  // Equality filter on dayKey only, so no composite index is needed.
+  function listen(day) {
+    stopListening();
+    visits = [];
+    orders = [];
+    render();
+    const onErr = (err) => {
+      $("reps").innerHTML =
+        '<div class="empty">Could not load data: ' +
+        esc(err.code || err.message) +
+        "</div>";
+    };
+    unsubscribe.push(
+      onSnapshot(
+        query(collection(db, "visits"), where("dayKey", "==", day)),
+        (snap) => {
+          visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          render();
+        },
+        onErr,
+      ),
+    );
+    unsubscribe.push(
+      onSnapshot(
+        query(collection(db, "orders"), where("dayKey", "==", day)),
+        (snap) => {
+          orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          render();
+        },
+        onErr,
+      ),
+    );
+  }
+  function stopListening() {
+    unsubscribe.forEach((u) => u());
+    unsubscribe = [];
+  }
+
+  $("day").addEventListener("change", () => {
+    if ($("day").value) listen($("day").value);
+  });
+  $("todayBtn").addEventListener("click", () => {
+    $("day").value = todayKey();
+    listen($("day").value);
+  });
+
+  // ---- Flags the manager should notice ---------------------------------------------------------
+  function clockSkewMs(x) {
+    // syncDeviceTime = phone's clock at upload, syncedAt = server's clock at the same moment.
+    if (
+      !x.syncDeviceTime ||
+      !x.syncedAt ||
+      typeof x.syncedAt.toMillis !== "function"
+    )
+      return 0;
+    return Math.abs(x.syncDeviceTime - x.syncedAt.toMillis());
+  }
+
+  function visitFlags(v) {
+    const flags = [];
+    if (v.outsideRange)
+      flags.push(
+        "Outside range: " + Math.round(v.distanceM) + " m from shop",
+      );
+    if (v.isMockLocation) flags.push("Mock location detected");
+    const skew = clockSkewMs(v);
+    if (skew > MAX_CLOCK_SKEW_MS)
+      flags.push("Phone clock off by " + Math.round(skew / 60000) + " min");
+    return flags;
+  }
+
+  // ---- Rendering -------------------------------------------------------------------------------
+  function render() {
+    // Group by rep.
+    const reps = new Map();
+    const bucket = (x) => {
+      if (!reps.has(x.repId))
+        reps.set(x.repId, {
+          id: x.repId,
+          email: x.repEmail || x.repId,
+          visits: [],
+          orders: [],
+        });
+      return reps.get(x.repId);
+    };
+    visits.forEach((v) => bucket(v).visits.push(v));
+    orders.forEach((o) => bucket(o).orders.push(o));
+
+    // Summary numbers.
+    const flaggedVisits = visits.filter((v) => visitFlags(v).length).length;
+    const reviewOrders = orders.filter((o) => o.needsReview).length;
+    const total = orders.reduce(
+      (sum, o) => sum + (Number(o.totalPaisa) || 0),
+      0,
+    );
+    $("summary").innerHTML =
+      stat(reps.size, "Reps active") +
+      stat(visits.length, "Visits") +
+      stat(orders.length, "Orders") +
+      stat(money(total), "Order value") +
+      stat(flaggedVisits, "Visits flagged", flaggedVisits > 0) +
+      stat(reviewOrders, "Orders to review", reviewOrders > 0);
+
+    if (reps.size === 0) {
+      $("reps").innerHTML =
+        '<div class="empty">No visits or orders for this day yet.</div>';
+      return;
+    }
+
+    const sorted = [...reps.values()].sort((a, b) =>
+      a.email.localeCompare(b.email),
+    );
+    $("reps").innerHTML = sorted.map(repSection).join("");
+  }
+
+  const stat = (n, label, flag = false) =>
+    `<div class="card stat ${flag ? "flag" : ""}"><div class="n">${esc(n)}</div><div class="l">${esc(label)}</div></div>`;
+
+  function repSection(rep) {
+    const vs = [...rep.visits].sort((a, b) => b.capturedAt - a.capturedAt);
+    const os = [...rep.orders].sort((a, b) => b.createdAt - a.createdAt);
+    const value = os.reduce((s, o) => s + (Number(o.totalPaisa) || 0), 0);
+
+    return `
+  <section class="card rep">
+    <h2>${esc(rep.email)}</h2>
+    <div class="sub">${vs.length} visits, ${os.length} orders, ${money(value)}</div>
+    <h3>Visits</h3>
+    ${vs.length ? vs.map(visitRow).join("") : '<div class="reason">None.</div>'}
+    <h3>Orders</h3>
+    ${os.length ? os.map(orderRow).join("") : '<div class="reason">None.</div>'}
+  </section>`;
+  }
+
+  function visitRow(v) {
+    const flags = visitFlags(v);
+    const badges = flags.length
+      ? flags.map((f) => `<span class="badge">${esc(f)}</span>`).join("")
+      : '<span class="badge ok">In range</span>';
+    const reason =
+      v.outsideRange && v.farReason
+        ? `<div class="reason">Rep's reason: ${esc(v.farReason)}</div>`
+        : "";
+    return `
+  <div class="item">
+    <div class="main">
+      <span class="time">${esc(clock(v.capturedAt))}</span><strong>${esc(v.shopName)}</strong><br>
+      ${badges}${reason}
+    </div>
+    <button class="small secondary" data-photo="${esc(v.id)}" data-meta="${esc(v.shopName)} at ${esc(clock(v.capturedAt))}">Photo</button>
+  </div>`;
+  }
+
+  function orderRow(o) {
+    const lines = (o.lines || [])
+      .map((l) => {
+        let note = "";
+        if (l.status === "price_changed")
+          note = ` (price is now ${money(l.serverPricePaisa)})`;
+        else if (l.status === "discontinued") note = " (discontinued)";
+        else if (l.status === "unavailable") note = " (no longer exists)";
+        return `<li>${esc(l.qty)} × ${esc(l.productName)} at ${money(l.unitPricePaisa)}${esc(note)}</li>`;
+      })
+      .join("");
+
+    const review = o.needsReview
+      ? '<span class="badge">Needs review: prices or products changed while the rep was offline</span>'
+      : "";
+    const diff =
+      o.needsReview && o.totalAtCurrentPricesPaisa !== o.totalPaisa
+        ? `<div class="reason">Honored (quoted) total ${money(o.totalPaisa)}; at current prices it would be ${money(o.totalAtCurrentPricesPaisa)}.</div>`
+        : "";
+
+    return `
+  <div class="item">
+    <div class="main">
+      <details>
+        <summary><span class="time">${esc(clock(o.createdAt))}</span><strong>${esc(o.shopName)}</strong>, ${money(o.totalPaisa)}</summary>
+        <ul>${lines}</ul>
+      </details>
+      ${review}${diff}
+    </div>
+  </div>`;
+  }
+
+  // ---- Photo viewer ----------------------------------------------------------------------------
+  // Photos are stored as blobs in visit_photos/{visitId}; fetched only when the manager clicks.
+  let photoUrl = null;
+  $("reps").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-photo]");
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      const snap = await getDoc(doc(db, "visit_photos", btn.dataset.photo));
+      if (!snap.exists()) {
+        alert("The photo has not finished uploading yet.");
+        return;
+      }
+      const bytes = snap.data().data.toUint8Array();
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(
+        new Blob([bytes], { type: "image/jpeg" }),
+      );
+      $("photoImg").src = photoUrl;
+      $("photoMeta").textContent = btn.dataset.meta;
+      $("photoDlg").showModal();
+    } catch (err) {
+      alert("Could not load the photo: " + (err.code || err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $("photoClose").addEventListener("click", () => $("photoDlg").close());
+</script>
+</body>
+</html>

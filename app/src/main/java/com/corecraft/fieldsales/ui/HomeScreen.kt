@@ -87,8 +87,7 @@ fun HomeScreen(db: AppDatabase, repId: String, onOpenShop: (String) -> Unit) {
                 withTimeout(15_000) { CatalogRemote().uploadSampleCatalog() }
                 "Sample catalog uploaded. Tap Refresh catalog."
             } catch (e: Exception) {
-                "Upload failed: ${e.message ?: "no connection"}"
-            }
+                "Upload failed: ${if (e.message?.contains("PERMISSION_DENIED") == true) "only a manager account can change the catalog" else e.message ?: "no connection"}"            }
             busy = false
         }
     }
