@@ -1,14 +1,14 @@
 package com.corecraft.fieldsales.data.seed
 
-import com.corecraft.fieldsales.DevIdentity
+import com.corecraft.fieldsales.Territory
 import com.corecraft.fieldsales.data.local.AppDatabase
 import com.corecraft.fieldsales.data.local.entity.Product
 import com.corecraft.fieldsales.data.local.entity.Shop
 
 /**
- * Sample catalog so the app is usable (and demo-able fully offline) before Firebase is wired up.
- * In milestone 2 the same tables are filled from Firestore instead; the seed then becomes
- * a fallback for the very first launch with no network.
+ * Sample catalog. Used two ways:
+ *  1. As a first-launch fallback in the local database, so the app is never empty offline.
+ *  2. As the source for the debug-only "Upload sample catalog" button, which writes it to Firestore.
  *
  * Shop coordinates are approximate points around Dhaka, for demonstration only.
  */
@@ -17,14 +17,14 @@ object SeedData {
     private const val NOW = 1_766_000_000_000L // fixed value: seed data should be deterministic
 
     val shops = listOf(
-        Shop("shop_001", "Gulshan Super Store", "Gulshan 1, Dhaka", 23.7806, 90.4167, DevIdentity.REP_ID),
-        Shop("shop_002", "Banani Fresh Mart", "Road 11, Banani, Dhaka", 23.7937, 90.4066, DevIdentity.REP_ID),
-        Shop("shop_003", "Dhanmondi Corner Shop", "Road 27, Dhanmondi, Dhaka", 23.7465, 90.3760, DevIdentity.REP_ID),
-        Shop("shop_004", "Mirpur 10 Grocery", "Mirpur 10, Dhaka", 23.8069, 90.3687, DevIdentity.REP_ID),
-        Shop("shop_005", "Uttara Family Bazar", "Sector 7, Uttara, Dhaka", 23.8759, 90.3795, DevIdentity.REP_ID),
-        Shop("shop_006", "Motijheel Traders", "Motijheel C/A, Dhaka", 23.7330, 90.4172, DevIdentity.REP_ID),
-        Shop("shop_007", "Farmgate Daily Needs", "Farmgate, Dhaka", 23.7561, 90.3872, DevIdentity.REP_ID),
-        Shop("shop_008", "Mohammadpur Mini Mart", "Town Hall, Mohammadpur, Dhaka", 23.7586, 90.3590, DevIdentity.REP_ID),
+        Shop("shop_001", "Gulshan Super Store", "Gulshan 1, Dhaka", 23.7806, 90.4167, Territory.SHARED),
+        Shop("shop_002", "Banani Fresh Mart", "Road 11, Banani, Dhaka", 23.7937, 90.4066, Territory.SHARED),
+        Shop("shop_003", "Dhanmondi Corner Shop", "Road 27, Dhanmondi, Dhaka", 23.7465, 90.3760, Territory.SHARED),
+        Shop("shop_004", "Mirpur 10 Grocery", "Mirpur 10, Dhaka", 23.8069, 90.3687, Territory.SHARED),
+        Shop("shop_005", "Uttara Family Bazar", "Sector 7, Uttara, Dhaka", 23.8759, 90.3795, Territory.SHARED),
+        Shop("shop_006", "Motijheel Traders", "Motijheel C/A, Dhaka", 23.7330, 90.4172, Territory.SHARED),
+        Shop("shop_007", "Farmgate Daily Needs", "Farmgate, Dhaka", 23.7561, 90.3872, Territory.SHARED),
+        Shop("shop_008", "Mohammadpur Mini Mart", "Town Hall, Mohammadpur, Dhaka", 23.7586, 90.3590, Territory.SHARED),
     )
 
     // Prices are in paisa (100 paisa = 1 BDT).

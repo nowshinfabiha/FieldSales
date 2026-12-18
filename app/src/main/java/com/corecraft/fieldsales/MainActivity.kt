@@ -3,30 +3,21 @@ package com.corecraft.fieldsales
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.corecraft.fieldsales.data.local.AppDatabase
+import com.corecraft.fieldsales.ui.HomeScreen
+import com.corecraft.fieldsales.ui.LoginScreen
+import com.google.firebase.auth.FirebaseAuth
 
-/**
- * Milestone 1 screen: proves the local database works by showing what is in it.
- * Real screens (login, check-in, order) replace this in later milestones.
- */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,51 +25,33 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    DatabaseCheckScreen(db)
+                    AppRoot(db)
                 }
             }
         }
     }
 }
 
+/**
+ * Chooses the screen from the sign-in state: no user = login, user = home.
+ * Because it listens to Firebase Auth, signing in or out anywhere switches screens automatically.
+ */
 @Composable
-private fun DatabaseCheckScreen(db: AppDatabase) {
-    // collectAsStateWithLifecycle turns a Room Flow into UI state that updates itself
-    val shops by db.shopDao().observeForRep(DevIdentity.REP_ID).collectAsStateWithLifecycle(emptyList())
-    val products by db.productDao().observeActive().collectAsStateWithLifecycle(emptyList())
+private fun AppRoot(db: AppDatabase) {
+    val auth = remember { FirebaseAuth.getInstance() }
+    // currentUser is read from local storage, so this works with no internet after the first login.
+    var uid by remember { mutableStateOf(auth.currentUser?.uid) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-    ) {
-        item {
-            Text("Field Sales: local database", style = MaterialTheme.typography.headlineSmall)
-            Text(
-                "${shops.size} shops, ${products.size} sellable products (works with no internet)",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Spacer(Modifier.height(16.dp))
-            Text("Shops", style = MaterialTheme.typography.titleMedium)
-        }
-        items(shops, key = { it.id }) { shop ->
-            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(shop.name, style = MaterialTheme.typography.titleSmall)
-                    Text(shop.address, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-        item {
-            Spacer(Modifier.height(16.dp))
-            Text("Products", style = MaterialTheme.typography.titleMedium)
-        }
-        items(products, key = { it.id }) { p ->
-            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("${p.name} (per ${p.unit})", style = MaterialTheme.typography.titleSmall)
-                    Text(p.pricePaisa.formatBdt(), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
+    DisposableEffect(auth) {
+        val listener = FirebaseAuth.AuthStateListener { uid = it.currentUser?.uid }
+        auth.addAuthStateListener(listener)
+        onDispose { auth.removeAuthStateListener(listener) }
+    }
+
+    val signedInUid = uid
+    if (signedInUid == null) {
+        LoginScreen()
+    } else {
+        HomeScreen(db = db, repId = signedInUid)
     }
 }

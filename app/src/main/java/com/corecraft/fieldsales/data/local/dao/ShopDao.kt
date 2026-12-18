@@ -13,8 +13,8 @@ interface ShopDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(shops: List<Shop>)
 
-    /** Flow = the UI re-renders automatically whenever the table changes. */
-    @Query("SELECT * FROM shops WHERE repId = :repId ORDER BY name")
+    /** A rep sees shops assigned to them plus shared-territory shops (repId = 'ALL'). */
+    @Query("SELECT * FROM shops WHERE repId = :repId OR repId = 'ALL' ORDER BY name")
     fun observeForRep(repId: String): Flow<List<Shop>>
 
     @Query("SELECT * FROM shops WHERE id = :id")

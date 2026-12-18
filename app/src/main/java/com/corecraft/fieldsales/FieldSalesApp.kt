@@ -3,6 +3,9 @@ package com.corecraft.fieldsales
 import android.app.Application
 import com.corecraft.fieldsales.data.local.AppDatabase
 import com.corecraft.fieldsales.data.seed.SeedData
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.MemoryCacheSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,6 +24,15 @@ class FieldSalesApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        // Room is our offline store. Turn off Firestore's own disk cache so there is exactly
+        // one source of truth (and one queue, our outbox) instead of two that could disagree.
+        // This must run before the first Firestore call.
+        FirebaseFirestore.getInstance().firestoreSettings = FirebaseFirestoreSettings.Builder()
+            .setLocalCacheSettings(MemoryCacheSettings.newBuilder().build())
+            .build()
+
+        // First launch with no catalog yet: fall back to the built-in sample data.
         appScope.launch { SeedData.seedIfEmpty(db) }
     }
 }

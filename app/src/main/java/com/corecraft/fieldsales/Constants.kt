@@ -13,12 +13,17 @@ object Rules {
 
     /** Longest edge of the proof photo before upload, in pixels. */
     const val PHOTO_MAX_EDGE_PX = 1280
+
+    /** How long a catalog download may take before we assume there is no usable connection. */
+    const val CATALOG_TIMEOUT_MS = 10_000L
 }
 
-/** Stand-in identity until Firebase Auth is added in milestone 2. */
-object DevIdentity {
-    const val REP_ID = "rep_001"
-    const val REP_NAME = "Rahim Uddin"
+/**
+ * Shops whose repId is SHARED are visible to every rep (simple territory model for this version).
+ * Per-rep assignment works too: a shop with repId = <that rep's uid> is visible only to that rep.
+ */
+object Territory {
+    const val SHARED = "ALL"
 }
 
 /** How far a record has travelled to the cloud. Stored as plain strings in Room. */
