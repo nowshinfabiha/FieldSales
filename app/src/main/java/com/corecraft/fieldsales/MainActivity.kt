@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.corecraft.fieldsales.data.local.AppDatabase
+import com.corecraft.fieldsales.theme.FieldSalesTheme
 import com.corecraft.fieldsales.ui.CheckInScreen
 import com.corecraft.fieldsales.ui.HomeScreen
 import com.corecraft.fieldsales.ui.LoginScreen
@@ -30,15 +31,29 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val db = (application as FieldSalesApp).db
-        setContent {
-            MaterialTheme {
-                // Android 15+ draws apps edge-to-edge. safeDrawingPadding keeps content out from
-                // under the status bar, camera cutout, navigation bar and keyboard.
-                Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                    AppRoot(db)
+//        setContent {
+//            MaterialTheme {
+//                // Android 15+ draws apps edge-to-edge. safeDrawingPadding keeps content out from
+//                // under the status bar, camera cutout, navigation bar and keyboard.
+//                Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+//                    AppRoot(db)
+//                }
+//            }
+//            FieldSalesTheme {
+//                FieldSalesApp()
+//            }
+//        }
+
+            setContent {
+                FieldSalesTheme {
+                    Surface(
+                        modifier = Modifier.fillMaxSize().safeDrawingPadding()
+                    ) {
+                        AppRoot(db)
+                    }
                 }
             }
-        }
+
     }
 }
 
