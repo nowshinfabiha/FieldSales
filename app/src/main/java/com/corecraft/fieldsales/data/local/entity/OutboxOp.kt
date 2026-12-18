@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
         Index(value = ["type", "entityId"], unique = true, name = "index_outbox_type_entityId")
     ]
 )
-data class OutboxItem(
+data class OutboxOp(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val type: String,
     val entityId: String,

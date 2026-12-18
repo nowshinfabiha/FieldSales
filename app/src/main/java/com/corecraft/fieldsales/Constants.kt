@@ -11,11 +11,18 @@ object Rules {
     /** If device clock and server clock differ by more than this at sync time, the visit is flagged. */
     const val MAX_CLOCK_SKEW_MS = 5 * 60 * 1000L
 
-    /** Longest edge of the proof photo before upload, in pixels. */
-    const val PHOTO_MAX_EDGE_PX = 1280
+    /**
+     * Proof photo size. Photos are stored inside Firestore documents (1 MiB limit per document),
+     * because Cloud Storage needs a paid plan. 1024 px at quality 70 is roughly 100-250 KB.
+     */
+    const val PHOTO_MAX_EDGE_PX = 1024
+    const val PHOTO_JPEG_QUALITY = 70
 
     /** How long a catalog download may take before we assume there is no usable connection. */
     const val CATALOG_TIMEOUT_MS = 10_000L
+
+    /** How long we wait for a GPS fix before telling the rep to try again. */
+    const val GPS_TIMEOUT_MS = 20_000L
 }
 
 /**

@@ -32,32 +32,32 @@ import com.corecraft.fieldsales.data.CatalogRepository
 import com.corecraft.fieldsales.data.CatalogResult
 import com.corecraft.fieldsales.data.local.AppDatabase
 import com.corecraft.fieldsales.data.remote.CatalogRemote
-import com.corecraft.fieldsales.formatBdt
+import com.corecraft.fieldsales.startOfTodayMillis
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
-/**
- * Temporary home screen for milestone 2: shows who is signed in, whether the catalog
- * downloaded, and what is in the local database. Check-in and orders replace the lists later.
- */
+/** The rep's shop list, with today's progress. Tapping a shop opens it. */
 @Composable
-fun HomeScreen(db: AppDatabase, repId: String) {
+fun HomeScreen(db: AppDatabase, repId: String, onOpenShop: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val repository = remember { CatalogRepository(db) }
+    val since = remember { startOfTodayMillis() }
 
     val shops by db.shopDao().observeForRep(repId).collectAsStateWithLifecycle(emptyList())
-    val products by db.productDao().observeActive().collectAsStateWithLifecycle(emptyList())
+    val visits by db.visitDao().observeSince(repId, since).collectAsStateWithLifecycle(emptyList())
+    val orders by db.orderDao().observeSince(repId, since).collectAsStateWithLifecycle(emptyList())
+    val waiting by db.outboxDao().observeCount().collectAsStateWithLifecycle(0)
+    val visitedShopIds = remember(visits) { visits.map { it.shopId }.toSet() }
 
     var status by remember { mutableStateOf("Not synced yet") }
     var busy by remember { mutableStateOf(false) }
 
-    // The upload button is a developer convenience: it only exists in debug builds.
     val isDebugBuild = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     val email = FirebaseAuth.getInstance().currentUser?.email ?: "unknown"
 
-    fun syncNow() {
+    fun syncCatalog() {
         if (busy) return
         busy = true
         scope.launch {
@@ -76,7 +76,7 @@ fun HomeScreen(db: AppDatabase, repId: String) {
         scope.launch {
             status = try {
                 withTimeout(15_000) { CatalogRemote().uploadSampleCatalog() }
-                "Sample catalog uploaded. Tap Sync now."
+                "Sample catalog uploaded. Tap Refresh catalog."
             } catch (e: Exception) {
                 "Upload failed: ${e.message ?: "no connection"}"
             }
@@ -84,8 +84,7 @@ fun HomeScreen(db: AppDatabase, repId: String) {
         }
     }
 
-    // Download the catalog once when the screen opens.
-    LaunchedEffect(Unit) { syncNow() }
+    LaunchedEffect(Unit) { syncCatalog() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -94,14 +93,14 @@ fun HomeScreen(db: AppDatabase, repId: String) {
         item {
             Text("Signed in as $email", style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(4.dp))
-            Text(status, style = MaterialTheme.typography.titleSmall)
             Text(
-                "${shops.size} shops, ${products.size} sellable products on this device",
-                style = MaterialTheme.typography.bodyMedium,
+                "Today: ${visits.size} visits, ${orders.size} orders, $waiting waiting to upload",
+                style = MaterialTheme.typography.titleSmall,
             )
+            Text(status, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = ::syncNow, enabled = !busy) { Text("Sync now") }
+                Button(onClick = ::syncCatalog, enabled = !busy) { Text("Refresh catalog") }
                 OutlinedButton(onClick = { FirebaseAuth.getInstance().signOut() }) { Text("Sign out") }
             }
             if (isDebugBuild) {
@@ -111,25 +110,19 @@ fun HomeScreen(db: AppDatabase, repId: String) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Text("Shops", style = MaterialTheme.typography.titleMedium)
+            Text("Your shops", style = MaterialTheme.typography.titleMedium)
         }
         items(shops, key = { it.id }) { shop ->
-            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Card(
+                onClick = { onOpenShop(shop.id) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            ) {
                 Column(Modifier.padding(12.dp)) {
                     Text(shop.name, style = MaterialTheme.typography.titleSmall)
                     Text(shop.address, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-        item {
-            Spacer(Modifier.height(16.dp))
-            Text("Products", style = MaterialTheme.typography.titleMedium)
-        }
-        items(products, key = { it.id }) { p ->
-            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("${p.name} (per ${p.unit})", style = MaterialTheme.typography.titleSmall)
-                    Text(p.pricePaisa.formatBdt(), style = MaterialTheme.typography.bodySmall)
+                    if (shop.id in visitedShopIds) {
+                        Text("Visited today", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
         }
